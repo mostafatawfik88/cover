@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>60-Second Reset</title>
+    
+    <!-- Using Tailwind CSS via CDN for rapid styling without external CSS files -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Importing Google Fonts: 'Outfit' for headers/body and 'Oswald' for the tall numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-bg': '#F8F6F2',      // Soft, warm neutral background
+                        'brand-green': '#8A967D',   // Calm olive/sage green
+                        'brand-text': '#333333',    // Dark charcoal for high contrast without harsh black
+                        'brand-subtext': '#666666', // Medium gray for secondary text
+                        'brand-track': '#E6E3DB'    // Light beige for the progress ring track
+                    },
+                    fontFamily: {
+                        'sans': ['Outfit', 'sans-serif'],
+                        'numbers': ['Oswald', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F6F2;
+            color: #333333;
+            -webkit-tap-highlight-color: transparent; /* Remove tap flash on mobile */
+        }
+        
+        /* Smooth transitions for state changes */
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 500ms ease-out, transform 500ms ease-out;
+        }
+        .fade-exit {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .fade-exit-active {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 300ms ease-in, transform 300ms ease-in;
+        }
+
+        /* Utility class to hide elements gracefully */
+        .hidden-state {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col items-center selection:bg-brand-green selection:text-white font-sans overflow-hidden">
+    
+    <!-- Main constraint wrapper for mobile-first feel -->
+    <div class="flex-1 w-full max-w-md flex flex-col px-6 py-12 relative h-full">
+        
+        <!-- Persistent Header -->
+        <header class="flex flex-col items-center w-full mt-4 mb-auto z-10">
+            <h1 class="text-[11px] tracking-[0.2em] font-semibold text-brand-subtext uppercase text-center">
+                60-Second Reset
+            </h1>
+            <div class="w-6 h-[1px] bg-brand-green mt-3 opacity-50"></div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <main id="app-container" class="flex-1 flex flex-col items-center justify-center w-full relative">
+            
+            <!-- STATE 1: START -->
+            <div id="state-start" class="w-full flex flex-col items-center text-center absolute inset-0 justify-center">
+                
+                <!-- Leaf Icon SVG -->
+                <div class="mb-8">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="31" stroke="#8A967D" stroke-width="1.5"/>
+                        <path d="M32 46V24" stroke="#8A967D" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M32 38C26 38 22 34 22 28C22 22 26 18 32 18V38Z" stroke="#8A967D" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M32 32C38 32 42 28 42 22C42 16 38 12 32 12V32Z" stroke="#8A967D" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M32 46C28 46 25 43 25 39C25 35 28 32 32 32V46Z" stroke="#8A967D" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="flex flex-col items-center mb-10">
+                    <!-- Timer Display -->
+                    <span class="font-numbers text-8xl font-medium tracking-tight text-brand-text leading-none mb-2">
+                        60
+                    </span>
+                    <span class="text-xs tracking-[0.15em] text-brand-subtext uppercase font-medium">
+                        Seconds
+                    </span>
+                </div>
+
+                <div class="flex flex-col items-center text-brand-text text-base font-light mb-16">
+                    <p>Just 60 seconds.</p>
+                    <p>Then go back.</p>
+                </div>
+
+                <button id="btn-start" class="mt-auto md:mt-12 bg-brand-green text-white rounded-full py-4 px-16 text-sm font-medium tracking-widest uppercase shadow-sm active:scale-95 transition-transform duration-200">
+                    Start
+                </button>
+            </div>
+
+            <!-- STATE 2: RUNNING -->
+            <div id="state-running" class="hidden-state w-full flex flex-col items-center text-center absolute inset-0 justify-center">
+                
+                <div class="relative flex items-center justify-center w-64 h-64 mb-10">
+                    <!-- Progress Ring SVG -->
+                    <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 240 240">
+                        <!-- Background track -->
+                        <circle cx="120" cy="120" r="114" stroke="#E6E3DB" stroke-width="6" fill="none" />
+                        <!-- Active progress -->
+                        <circle id="progress-ring" cx="120" cy="120" r="114" stroke="#8A967D" stroke-width="6" fill="none" stroke-dasharray="716.28" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000 ease-linear" />
+                    </svg>
+                    
+                    <div class="flex flex-col items-center z-10 mt-2">
+                        <span id="timer-display" class="font-numbers text-8xl font-medium tracking-tight text-brand-text leading-none mb-1">
+                            60
+                        </span>
+                        <span class="text-[10px] tracking-[0.2em] text-brand-subtext uppercase font-medium">
+                            Seconds
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center text-brand-text text-[15px]">
+                    <p id="motivational-text-bold" class="font-medium">Almost there</p>
+                    <p class="font-light mt-1">Keep going.</p>
+                </div>
+            </div>
+
+            <!-- STATE 3: COMPLETE -->
+            <div id="state-complete" class="hidden-state w-full flex flex-col items-center text-center absolute inset-0 justify-center">
+                
+                <!-- Heart Icon SVG -->
+                <div class="mb-10 flex flex-col items-center">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4">
+                        <circle cx="32" cy="32" r="31" stroke="#8A967D" stroke-width="1.5"/>
+                        <path d="M32 40C32 40 20 32 20 24C20 19.5 24 16 28 16C30 16 31.5 17 32 18.5C32.5 17 34 16 36 16C40 16 44 19.5 44 24C44 32 32 40 32 40Z" stroke="#8A967D" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    <!-- Decorative leaves below heart -->
+                    <svg width="84" height="24" viewBox="0 0 84 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 12C12 12 24 16 42 16C60 16 72 12 72 12" stroke="#8A967D" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M42 16C38 12 34 8 34 8C34 8 40 10 42 16Z" stroke="#8A967D" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M42 16C46 12 50 8 50 8C50 8 44 10 42 16Z" stroke="#8A967D" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M28 14.5C24 10 20 6 20 6C20 6 26 9 28 14.5Z" stroke="#8A967D" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M56 14.5C60 10 64 6 64 6C64 6 58 9 56 14.5Z" stroke="#8A967D" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="flex flex-col items-center mb-8">
+                    <h2 class="text-[28px] font-medium text-brand-text leading-tight mb-1">You did it.</h2>
+                    <h2 class="text-[28px] font-medium text-brand-text leading-tight">That's enough.</h2>
+                </div>
+
+                <div class="w-6 h-[1px] bg-brand-green opacity-30 mb-auto md:mb-16"></div>
+
+                <button id="btn-done" class="mt-auto md:mt-0 border border-brand-green text-brand-green rounded-full py-4 px-10 text-sm font-medium transition-colors hover:bg-brand-green hover:text-white active:bg-brand-green active:text-white">
+                    Done — return to your workbook
+                </button>
+            </div>
+            
+        </main>
+        
+        <!-- Bottom spacing for flex layout -->
+        <div class="mt-auto h-4"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State Management Elements
+            const stateStart = document.getElementById('state-start');
+            const stateRunning = document.getElementById('state-running');
+            const stateComplete = document.getElementById('state-complete');
+            
+            // Interaction Elements
+            const btnStart = document.getElementById('btn-start');
+            const btnDone = document.getElementById('btn-done');
+            const timerDisplay = document.getElementById('timer-display');
+            const progressRing = document.getElementById('progress-ring');
+            const motivationalTextBold = document.getElementById('motivational-text-bold');
+            
+            // Timer Variables
+            const TOTAL_SECONDS = 60;
+            let currentSeconds = TOTAL_SECONDS;
+            let timerInterval = null;
+            
+            // SVG Progress Ring calculation
+            // r = 114, Circumference = 2 * Math.PI * 114 ≈ 716.28
+            const circumference = 2 * Math.PI * 114;
+            progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
+            progressRing.style.strokeDashoffset = '0';
+
+            // Function to generate a soft, gentle chime without external audio files
+            function playSoftChime() {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContext) return;
+                    
+                    const ctx = new AudioContext();
+                    const osc = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    osc.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    // Soft, warm bell-like tone
+                    osc.type = 'sine'; 
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5 note
+                    
+                    // Envelope shaping for a gentle fade out
+                    gainNode.gain.setValueAtTime(0, ctx.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.1); // Soft attack
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3.5); // Long release
+                    
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 4);
+                } catch (e) {
+                    // Fail silently if audio context is blocked by browser policies
+                    console.log('Audio disabled or not supported.');
+                }
+            }
+
+            // UI Transition Helper
+            function switchState(hideEl, showEl) {
+                // Fade out current
+                hideEl.classList.add('fade-exit-active');
+                
+                setTimeout(() => {
+                    hideEl.classList.add('hidden-state');
+                    hideEl.classList.remove('fade-exit-active');
+                    
+                    // Prepare next state for fade in
+                    showEl.classList.remove('hidden-state');
+                    showEl.classList.add('fade-enter');
+                    
+                    // Trigger reflow
+                    void showEl.offsetWidth;
+                    
+                    // Fade in next
+                    showEl.classList.add('fade-enter-active');
+                    showEl.classList.remove('fade-enter');
+                    
+                    setTimeout(() => {
+                        showEl.classList.remove('fade-enter-active');
+                    }, 500);
+                    
+                }, 300);
+            }
+
+            // Timer Logic
+            function updateTimerUI() {
+                // Update text
+                timerDisplay.textContent = currentSeconds;
+                
+                // Update ring progress
+                // 0 offset = full ring. Full offset = empty ring.
+                const offset = circumference - (currentSeconds / TOTAL_SECONDS) * circumference;
+                progressRing.style.strokeDashoffset = offset;
+                
+                // Subtle encouragement text change half-way
+                if(currentSeconds === 30) {
+                    motivationalTextBold.style.opacity = '0';
+                    setTimeout(() => {
+                        motivationalTextBold.textContent = "Halfway there";
+                        motivationalTextBold.style.opacity = '1';
+                        motivationalTextBold.style.transition = 'opacity 0.5s ease';
+                    }, 300);
+                }
+            }
+
+            function finishTimer() {
+                clearInterval(timerInterval);
+                playSoftChime();
+                switchState(stateRunning, stateComplete);
+            }
+
+            function startTimer() {
+                switchState(stateStart, stateRunning);
+                
+                // Small delay to allow UI to render before starting countdown visually
+                setTimeout(() => {
+                    timerInterval = setInterval(() => {
+                        currentSeconds--;
+                        updateTimerUI();
+                        
+                        if (currentSeconds <= 0) {
+                            finishTimer();
+                        }
+                    }, 1000);
+                }, 500); // 500ms delay matches fade transition
+            }
+
+            // Event Listeners
+            btnStart.addEventListener('click', startTimer);
+            
+            btnDone.addEventListener('click', () => {
+                // Attempt to close the window (works best for popup windows / some QR intent launches)
+                // If it fails (standard browser security), we change the text to reinforce going back manually.
+                try {
+                    window.close();
+                } catch (e) {
+                    // Ignore exception
+                }
+                
+                // Fallback UI change if window didn't close instantly
+                setTimeout(() => {
+                    btnDone.textContent = "You may close this tab now.";
+                    btnDone.classList.add('bg-brand-bg', 'border-transparent', 'text-brand-subtext');
+                    btnDone.classList.remove('border-brand-green', 'text-brand-green');
+                    btnDone.style.pointerEvents = 'none';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>
